@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>НЯНЯНЯ</title>
+  <style>
+    body {
+      margin: 0;
+      overflow: hidden;
+      background: black;
+      height: 100vh;
+      width: 100vw;
+      cursor: pointer;
+    }
+
+    .text {
+      position: absolute;
+      color: white;
+      font-size: 30px;
+      font-weight: bold;
+      font-family: Arial, sans-serif;
+      user-select: none;
+    }
+  </style>
+</head>
+<body>
+  <script>
+    const texts = []; // список всех двигающихся надписей
+
+    function createText(x, y) {
+      const el = document.createElement("div");
+      el.className = "text";
+      el.textContent = "няняня";
+      document.body.appendChild(el);
+
+      // ставим в указанное место
+      el.style.left = x + "px";
+      el.style.top = y + "px";
+
+      // случайное направление
+      let dx = Math.random() < 0.5 ? -5 : 5;
+      let dy = Math.random() < 0.5 ? -5 : 5;
+
+      texts.push({ el, x, y, dx, dy });
+    }
+
+    function moveTexts() {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+
+      texts.forEach(t => {
+        t.x += t.dx;
+        t.y += t.dy;
+
+        const rect = t.el.getBoundingClientRect();
+        const tw = rect.width;
+        const th = rect.height;
+
+        // отражение от краёв
+        if (t.x <= 0 || t.x + tw >= w) t.dx = -t.dx;
+        if (t.y <= 0 || t.y + th >= h) t.dy = -t.dy;
+
+        t.el.style.left = t.x + "px";
+        t.el.style.top = t.y + "px";
+      });
+
+      requestAnimationFrame(moveTexts);
+    }
+
+    // первый текст в центре
+    createText(window.innerWidth / 2, window.innerHeight / 2);
+    moveTexts();
+
+    // клик — создаём новый текст
+    document.addEventListener("click", (e) => {
+      createText(e.clientX, e.clientY);
+    });
+
+    // ESC — прячем все тексты
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        texts.forEach(t => t.el.style.display = "none");
+      }
+    });
+  </script>
+</body>
+</html>
